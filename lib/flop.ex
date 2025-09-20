@@ -284,6 +284,7 @@ defmodule Flop do
   alias Flop.Cursor
   alias Flop.CustomTypes.ExistingAtom
   alias Flop.Filter
+  alias Flop.Combinator
   alias Flop.Meta
   alias Flop.NimbleSchemas
 
@@ -518,8 +519,10 @@ defmodule Flop do
   - `order_directions`: List of order directions applied to the fields defined
     in `order_by`. If empty or the list is shorter than the `order_by` list,
     `:asc` will be used as a default for each missing order direction.
-  - `filters`: List of filters, see `t:Flop.Filter.t/0`. Each `Filter.t()`
-    represents a filter operation on a specific field.
+  - `filters`: List of filters or combinators, see `t:Flop.Filter.t/0` and
+    `t:Flop.Combinator.t/0`. Each `Filter.t()` represents a filter operation
+    on a specific field, while each `Combinator.t()` represents a boolean
+    combination of filters.
 
   Note: Pagination fields are mutually exclusive.
   """
@@ -527,7 +530,7 @@ defmodule Flop do
           after: String.t() | nil,
           before: String.t() | nil,
           decoded_cursor: map | nil,
-          filters: [Filter.t()] | nil,
+          filters: [Filter.t() | Combinator.t()] | nil,
           first: pos_integer | nil,
           last: pos_integer | nil,
           limit: pos_integer | nil,
@@ -562,7 +565,7 @@ defmodule Flop do
     field :page_size, :integer
     field :decoded_cursor, :map
 
-    embeds_many :filters, Filter
+    field :filters, {:array, :map}
   end
 
   @doc """
