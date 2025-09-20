@@ -24,7 +24,25 @@ defmodule Flop.FilterOrCombinator do
     case filters do
       filters when is_list(filters) ->
         {:ok, cast_filters} = cast_filters_list(filters, opts)
-        Ecto.Changeset.put_change(changeset, :filters, cast_filters)
+
+        changeset_with_filters =
+          Ecto.Changeset.put_change(changeset, :filters, cast_filters)
+
+        has_invalid_filters =
+          Enum.any?(cast_filters, fn
+            %Ecto.Changeset{valid?: false} -> true
+            _ -> false
+          end)
+
+        if has_invalid_filters do
+          Ecto.Changeset.add_error(
+            changeset_with_filters,
+            :filters,
+            "contains invalid filters or combinators"
+          )
+        else
+          changeset_with_filters
+        end
 
       _ ->
         changeset

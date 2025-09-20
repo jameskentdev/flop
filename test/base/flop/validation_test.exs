@@ -1076,4 +1076,24 @@ defmodule Flop.ValidationTest do
       assert [%{value: ["is invalid"]}] = errors_on(changeset)[:filters]
     end
   end
+
+  describe "filter parameters using combinators" do
+    test "validates filter containing combinators" do
+      params = %{
+        filters: [
+          %{
+            filters: [
+              %{field: :age, op: :>, value: 1},
+              %{field: :species, op: :==, value: "C. lupus"}
+            ]
+          }
+        ]
+      }
+
+      assert {:error, changeset} = validate(params, for: Pet)
+
+      assert changeset.errors[:filters] ==
+               {"contains invalid filters or combinators", []}
+    end
+  end
 end
